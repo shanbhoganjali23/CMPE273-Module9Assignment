@@ -1,0 +1,114 @@
+20:13:09.943 INFO  service=checkout trace_id=- event=service_started port=9001 payment_timeout_s=1.0
+20:13:09.947 INFO  service=payment  trace_id=- event=service_started port=9002
+
+==============================================================================
+ TEST 1: SUCCESSFUL CHECKOUT -> PAYMENT
+==============================================================================
+20:13:10.024 INFO  service=checkout trace_id=b06c400ce3be event=checkout_started order_id=order-1 amount=21
+20:13:10.031 INFO  service=payment  trace_id=b06c400ce3be event=payment_received order_id=order-1 amount=21
+20:13:10.031 INFO  service=payment  trace_id=b06c400ce3be event=payment_done payment_id=pay_38df8a47 latency_ms=0.1
+20:13:10.031 INFO  service=checkout trace_id=b06c400ce3be event=checkout_success payment_id=pay_38df8a47 latency_ms=7.2
+20:13:10.032 >>>>> CLIENT   order-1 -> HTTP 200 success trace_id=b06c400ce3be latency=7.2ms
+20:13:10.032 INFO  service=checkout trace_id=51189ac81aee event=checkout_started order_id=order-2 amount=22
+20:13:10.033 INFO  service=payment  trace_id=51189ac81aee event=payment_received order_id=order-2 amount=22
+20:13:10.033 INFO  service=payment  trace_id=51189ac81aee event=payment_done payment_id=pay_675f3c01 latency_ms=0.1
+20:13:10.033 INFO  service=checkout trace_id=51189ac81aee event=checkout_success payment_id=pay_675f3c01 latency_ms=0.7
+20:13:10.033 >>>>> CLIENT   order-2 -> HTTP 200 success trace_id=51189ac81aee latency=0.7ms
+20:13:10.033 INFO  service=checkout trace_id=63c582bfb06c event=checkout_started order_id=order-3 amount=23
+20:13:10.034 INFO  service=payment  trace_id=63c582bfb06c event=payment_received order_id=order-3 amount=23
+20:13:10.034 INFO  service=payment  trace_id=63c582bfb06c event=payment_done payment_id=pay_b06f85a1 latency_ms=0.1
+20:13:10.034 INFO  service=checkout trace_id=63c582bfb06c event=checkout_success payment_id=pay_b06f85a1 latency_ms=0.6
+20:13:10.035 >>>>> CLIENT   order-3 -> HTTP 200 success trace_id=63c582bfb06c latency=0.6ms
+
+  CHECKOUT /metrics: {"requests_total": 3, "success_count": 3, "failure_count": 0, "error_rate": 0.0, "avg_latency_ms": 2.9, "last5_error_rate": 0.0, "last5_avg_latency_ms": 2.9}
+  PAYMENT  /metrics: {"requests_total": 3, "success_count": 3, "avg_latency_ms": 0.1}
+
+==============================================================================
+ TEST 2: FAILURE - payment delay 2.0s > checkout timeout 1.0s
+==============================================================================
+20:13:10.036 WARN  service=payment  trace_id=- event=delay_changed delay_s=2.0
+20:13:10.037 >>>>> CLIENT   added 2.0s delay to the payment service
+20:13:10.037 INFO  service=checkout trace_id=54645899e64e event=checkout_started order_id=order-4 amount=24
+20:13:10.037 INFO  service=payment  trace_id=54645899e64e event=payment_received order_id=order-4 amount=24
+20:13:11.039 ERROR service=checkout trace_id=54645899e64e event=checkout_failed reason=payment_timeout latency_ms=1001.4
+20:13:11.039 >>>>> CLIENT   order-4 -> HTTP 504 failed trace_id=54645899e64e latency=1001.4ms reason=payment_timeout
+20:13:11.040 INFO  service=checkout trace_id=ae5073b879b7 event=checkout_started order_id=order-5 amount=25
+20:13:11.040 INFO  service=payment  trace_id=ae5073b879b7 event=payment_received order_id=order-5 amount=25
+20:13:12.038 INFO  service=payment  trace_id=54645899e64e event=payment_done payment_id=pay_c869225b latency_ms=2000.3
+20:13:12.042 ERROR service=checkout trace_id=ae5073b879b7 event=checkout_failed reason=payment_timeout latency_ms=1002.1
+20:13:12.042 >>>>> CLIENT   order-5 -> HTTP 504 failed trace_id=ae5073b879b7 latency=1002.1ms reason=payment_timeout
+20:13:12.043 INFO  service=checkout trace_id=cd68e19aae46 event=checkout_started order_id=order-6 amount=26
+20:13:12.043 INFO  service=payment  trace_id=cd68e19aae46 event=payment_received order_id=order-6 amount=26
+20:13:13.041 INFO  service=payment  trace_id=ae5073b879b7 event=payment_done payment_id=pay_1520ff38 latency_ms=2000.2
+20:13:13.044 ERROR service=checkout trace_id=cd68e19aae46 event=checkout_failed reason=payment_timeout latency_ms=1001.4
+20:13:13.045 >>>>> CLIENT   order-6 -> HTTP 504 failed trace_id=cd68e19aae46 latency=1001.4ms reason=payment_timeout
+20:13:14.044 INFO  service=payment  trace_id=cd68e19aae46 event=payment_done payment_id=pay_351763f4 latency_ms=2000.2
+20:13:14.547 >>>>> CLIENT   checkout service still responding to /metrics: True
+
+  CHECKOUT /metrics: {"requests_total": 6, "success_count": 3, "failure_count": 3, "error_rate": 0.5, "avg_latency_ms": 502.2, "last5_error_rate": 0.6, "last5_avg_latency_ms": 601.2}
+  PAYMENT  /metrics: {"requests_total": 6, "success_count": 6, "avg_latency_ms": 1000.2}
+
+==============================================================================
+ FOLLOWING FAILED TRACE 54645899e64e ACROSS BOTH SERVICES
+==============================================================================
+
+  $ grep trace_id=54645899e64e logs/checkout.log
+  20:13:10.037 INFO  service=checkout trace_id=54645899e64e event=checkout_started order_id=order-4 amount=24
+  20:13:11.039 ERROR service=checkout trace_id=54645899e64e event=checkout_failed reason=payment_timeout latency_ms=1001.4
+
+  $ grep trace_id=54645899e64e logs/payment.log
+  20:13:10.037 INFO  service=payment  trace_id=54645899e64e event=payment_received order_id=order-4 amount=24
+  20:13:12.038 INFO  service=payment  trace_id=54645899e64e event=payment_done payment_id=pay_c869225b latency_ms=2000.3
+
+==============================================================================
+ TEST 3: RECOVERY - delay removed
+==============================================================================
+20:13:14.548 WARN  service=payment  trace_id=- event=delay_changed delay_s=0.0
+20:13:14.549 >>>>> CLIENT   removed the payment delay
+20:13:14.549 INFO  service=checkout trace_id=26fad35071be event=checkout_started order_id=order-7 amount=27
+20:13:14.549 INFO  service=payment  trace_id=26fad35071be event=payment_received order_id=order-7 amount=27
+20:13:14.549 INFO  service=payment  trace_id=26fad35071be event=payment_done payment_id=pay_4bed047f latency_ms=0.1
+20:13:14.550 INFO  service=checkout trace_id=26fad35071be event=checkout_success payment_id=pay_4bed047f latency_ms=0.6
+20:13:14.550 >>>>> CLIENT   order-7 -> HTTP 200 success trace_id=26fad35071be latency=0.6ms
+20:13:14.550 INFO  service=checkout trace_id=8c7f4469b9ba event=checkout_started order_id=order-8 amount=28
+20:13:14.551 INFO  service=payment  trace_id=8c7f4469b9ba event=payment_received order_id=order-8 amount=28
+20:13:14.551 INFO  service=payment  trace_id=8c7f4469b9ba event=payment_done payment_id=pay_52c4f41f latency_ms=0.1
+20:13:14.551 INFO  service=checkout trace_id=8c7f4469b9ba event=checkout_success payment_id=pay_52c4f41f latency_ms=0.7
+20:13:14.551 >>>>> CLIENT   order-8 -> HTTP 200 success trace_id=8c7f4469b9ba latency=0.7ms
+20:13:14.551 INFO  service=checkout trace_id=b97f2cfd3f52 event=checkout_started order_id=order-9 amount=29
+20:13:14.552 INFO  service=payment  trace_id=b97f2cfd3f52 event=payment_received order_id=order-9 amount=29
+20:13:14.552 INFO  service=payment  trace_id=b97f2cfd3f52 event=payment_done payment_id=pay_f73d6f8f latency_ms=0.0
+20:13:14.552 INFO  service=checkout trace_id=b97f2cfd3f52 event=checkout_success payment_id=pay_f73d6f8f latency_ms=0.6
+20:13:14.552 >>>>> CLIENT   order-9 -> HTTP 200 success trace_id=b97f2cfd3f52 latency=0.6ms
+20:13:14.552 INFO  service=checkout trace_id=805b62e36122 event=checkout_started order_id=order-10 amount=30
+20:13:14.553 INFO  service=payment  trace_id=805b62e36122 event=payment_received order_id=order-10 amount=30
+20:13:14.553 INFO  service=payment  trace_id=805b62e36122 event=payment_done payment_id=pay_1df16f58 latency_ms=0.1
+20:13:14.553 INFO  service=checkout trace_id=805b62e36122 event=checkout_success payment_id=pay_1df16f58 latency_ms=0.7
+20:13:14.553 >>>>> CLIENT   order-10 -> HTTP 200 success trace_id=805b62e36122 latency=0.7ms
+20:13:14.554 INFO  service=checkout trace_id=a778180a1063 event=checkout_started order_id=order-11 amount=31
+20:13:14.554 INFO  service=payment  trace_id=a778180a1063 event=payment_received order_id=order-11 amount=31
+20:13:14.554 INFO  service=payment  trace_id=a778180a1063 event=payment_done payment_id=pay_e1b0f4f2 latency_ms=0.1
+20:13:14.554 INFO  service=checkout trace_id=a778180a1063 event=checkout_success payment_id=pay_e1b0f4f2 latency_ms=0.5
+20:13:14.554 >>>>> CLIENT   order-11 -> HTTP 200 success trace_id=a778180a1063 latency=0.5ms
+
+  CHECKOUT /metrics: {"requests_total": 11, "success_count": 8, "failure_count": 3, "error_rate": 0.273, "avg_latency_ms": 274.2, "last5_error_rate": 0.0, "last5_avg_latency_ms": 0.6}
+  PAYMENT  /metrics: {"requests_total": 11, "success_count": 11, "avg_latency_ms": 545.6}
+
+==============================================================================
+ METRICS BY PHASE (checkout service)
+==============================================================================
+  phase                  total   ok  fail  error_rate  last5_latency_ms
+  after test 1 (normal)      3    3     0         0.0               2.9
+  after test 2 (delay)       6    3     3         0.5             601.2
+  after test 3 (fixed)      11    8     3       0.273               0.6
+
+==============================================================================
+ SUMMARY
+==============================================================================
+  [PASS] Test 1: checkouts succeed
+  [PASS] Test 2: checkout detects timeout (HTTP 504)
+  [PASS] Test 2: checkout keeps running after timeouts
+  [PASS] Test 2: trace ID appears in both services' logs
+  [PASS] Test 3: requests succeed again
+  [PASS] Test 3: error rate goes down
+  [PASS] Test 3: latency back to normal

@@ -1,0 +1,25 @@
+20:13:09.947 INFO  service=payment  trace_id=- event=service_started port=9002
+20:13:10.031 INFO  service=payment  trace_id=b06c400ce3be event=payment_received order_id=order-1 amount=21
+20:13:10.031 INFO  service=payment  trace_id=b06c400ce3be event=payment_done payment_id=pay_38df8a47 latency_ms=0.1
+20:13:10.033 INFO  service=payment  trace_id=51189ac81aee event=payment_received order_id=order-2 amount=22
+20:13:10.033 INFO  service=payment  trace_id=51189ac81aee event=payment_done payment_id=pay_675f3c01 latency_ms=0.1
+20:13:10.034 INFO  service=payment  trace_id=63c582bfb06c event=payment_received order_id=order-3 amount=23
+20:13:10.034 INFO  service=payment  trace_id=63c582bfb06c event=payment_done payment_id=pay_b06f85a1 latency_ms=0.1
+20:13:10.036 WARN  service=payment  trace_id=- event=delay_changed delay_s=2.0
+20:13:10.037 INFO  service=payment  trace_id=54645899e64e event=payment_received order_id=order-4 amount=24
+20:13:11.040 INFO  service=payment  trace_id=ae5073b879b7 event=payment_received order_id=order-5 amount=25
+20:13:12.038 INFO  service=payment  trace_id=54645899e64e event=payment_done payment_id=pay_c869225b latency_ms=2000.3
+20:13:12.043 INFO  service=payment  trace_id=cd68e19aae46 event=payment_received order_id=order-6 amount=26
+20:13:13.041 INFO  service=payment  trace_id=ae5073b879b7 event=payment_done payment_id=pay_1520ff38 latency_ms=2000.2
+20:13:14.044 INFO  service=payment  trace_id=cd68e19aae46 event=payment_done payment_id=pay_351763f4 latency_ms=2000.2
+20:13:14.548 WARN  service=payment  trace_id=- event=delay_changed delay_s=0.0
+20:13:14.549 INFO  service=payment  trace_id=26fad35071be event=payment_received order_id=order-7 amount=27
+20:13:14.549 INFO  service=payment  trace_id=26fad35071be event=payment_done payment_id=pay_4bed047f latency_ms=0.1
+20:13:14.551 INFO  service=payment  trace_id=8c7f4469b9ba event=payment_received order_id=order-8 amount=28
+20:13:14.551 INFO  service=payment  trace_id=8c7f4469b9ba event=payment_done payment_id=pay_52c4f41f latency_ms=0.1
+20:13:14.552 INFO  service=payment  trace_id=b97f2cfd3f52 event=payment_received order_id=order-9 amount=29
+20:13:14.552 INFO  service=payment  trace_id=b97f2cfd3f52 event=payment_done payment_id=pay_f73d6f8f latency_ms=0.0
+20:13:14.553 INFO  service=payment  trace_id=805b62e36122 event=payment_received order_id=order-10 amount=30
+20:13:14.553 INFO  service=payment  trace_id=805b62e36122 event=payment_done payment_id=pay_1df16f58 latency_ms=0.1
+20:13:14.554 INFO  service=payment  trace_id=a778180a1063 event=payment_received order_id=order-11 amount=31
+20:13:14.554 INFO  service=payment  trace_id=a778180a1063 event=payment_done payment_id=pay_e1b0f4f2 latency_ms=0.1
